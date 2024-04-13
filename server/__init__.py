@@ -1,22 +1,21 @@
-# Server
-from .server import app
+# DB Config & DBMS
 from .config import Config
-from .database import DBConfig, DBMS
-from .user import User
-from .map import Coordinates, Map
-from .struct import Structure
+from .database import DBMS
 
-# AI model
-from ..ai.model import ATAYv1
+# DB Models and System utilites
+from .map import Coordinates, Map
+from .model.user import User
+from .model.struct import Structure
+from .model.logs import Log
 
 __all__ = [
-    'ATAYv1',
-    'app',
-    'Config'
-    'DBConfig',
+    # Database Config and Management System.
+    'Config',
     'DBMS',
+    # DB models and some special files & utilities.
+    'Map',
     'Coordinates',
-    'Map'
+    'User',
     'Structure',
-    'User'
+    'Log',
 ]

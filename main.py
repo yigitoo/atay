@@ -1,3 +1,11 @@
-from server import app
+from server.config import Config
+import wsgi
 
-app.run_with_defaults()
+cfg_class = Config()
+cfg = cfg_class.GetDBConfig()
+del cfg_class
+
+wsgi.app.run(
+    host= cfg.get('HOST'),
+    port=cfg.get('PORT')
+)
