@@ -12,7 +12,7 @@ from server.database import DBMS
 
 db = DBMS()
 
-app = Flask(__name__, template_folder='templates', static_folder='static')
+app = Flask(__name__, template_folder=None, static_folder='static')
 app.secret_key = os.urandom(24)
 
 @app.get('/', methods=['GET'])
