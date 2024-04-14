@@ -35,19 +35,34 @@ key for using the Geolocation Services.
  ┃ ┃ ┣ 📜leaflet.js (library)
  ┃ ┃ ┣ 📜map.html
  ┃ ┗ 📜ATAY.ino (Arduino C++ code for individual microcontrollers in ATAY System)
- 📦server (Main server folder for backend of this project)
- ┣ 📂model (DB Models)
- ┃ ┣ 📜struct.py (Building's information model for Database)
- ┃ ┗ 📜user.py (Administration user model for Database)
- ┣ 📜config.py
+📦server (Main server folder for backend of this project)
+ ┣ 📂static
+ ┃ ┗ 📜robots.txt
+ ┣ 📜.env.local
  ┣ 📜database.py
- ┣ 📜map.py
- ┣ 📜wsgi.py
- ┗ 📜__init__.py
+ ┣ 📜Makefile
+ ┣ 📜queries.sql (For creating database tables.)
+ ┗ 📜requirements.txt
+ 📦website
+ ┣ 📂public
+ ┃ ┗ 📜vite.svg
+ ┣ 📂src
+ ┃ ┣ 📂assets
+ ┃ ┃ ┗ 📜react.svg
+ ┃ ┣ 📜App.css
+ ┃ ┣ 📜App.jsx
+ ┃ ┣ 📜index.css
+ ┃ ┗ 📜main.jsx
+ ┣ 📜.eslintrc.cjs
+ ┣ 📜.gitignore
+ ┣ 📜index.html
+ ┣ 📜package-lock.json
+ ┣ 📜package.json
+ ┣ 📜README.md
+ ┣ 📜vite.config.js
+ ┗ 📜tailwind.config.js
 📜.gitignore
 📜README.md (This file)
-📜.env(.local) (private environment variables stored in project)
 ```
-
 <br>
 

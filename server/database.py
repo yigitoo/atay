@@ -1,8 +1,5 @@
 from sqlalchemy import (
     Column,
-    Integer,
-    DateTime,
-    String
 )
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.dialects.mysql import (

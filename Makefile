@@ -1,11 +1,21 @@
 all: default
 
-default:
-	python main.py
+default: frontend
 
-i: install
+backend:
+	cd server
+	python3 server.py
 
-install:
+frontend:
+	cd website
+	bun dev
+
+frontend-install:
+	cd website
+	npm install
+
+backend-install:
+	cd server
 	pip3 install -r requirements.txt
 
-.PHONY: all default i install
+.PHONY: all default backend frontend backend-install frontend-install
