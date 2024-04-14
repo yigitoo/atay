@@ -1,0 +1,12 @@
+CREATE TABLE users (
+	id INTEGER NOT NULL AUTO_INCREMENT,
+	user_id VARCHAR(255) NOT NULL,
+	name TEXT NOT NULL,
+	email VARCHAR(255) NOT NULL,
+	password TEXT NOT NULL,
+	created_at DATETIME NOT NULL,
+	updated_at DATETIME,
+	PRIMARY KEY (id),
+	UNIQUE (user_id),
+	UNIQUE (email)
+);
