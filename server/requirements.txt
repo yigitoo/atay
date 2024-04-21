@@ -7,4 +7,5 @@ SQLAlchemy
 sqlalchemy-utils
 PyMySQL
 PyMySQL[rsa]
-sqlmodel
+GeoAlchemy2
+
