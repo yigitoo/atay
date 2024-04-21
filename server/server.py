@@ -9,23 +9,28 @@ from flask import (
     jsonify,
     make_response
 )
-# Database Clients
+
+# For Database Clients
+#NOTE: "server" package/folder is created by me. (current folder by the way.)
 from server.database import (
     db,
     User,
 )
 import sqlalchemy as sa
 
+# For password security and generate unique IDs
 import uuid
 from  werkzeug.security import generate_password_hash, check_password_hash
 
 # imports for PyJWT authentication
 import jwt
 from datetime import datetime, timedelta, UTC
-from functools import wraps
 
+# For access to the .env.* files
 from dotenv import dotenv_values
+
 import os
+from functools import wraps
 
 app = Flask(__name__, template_folder=None, static_folder='static')
 app._config = {
@@ -179,7 +184,6 @@ def create_app():
     with app.app_context():
         db.create_all()
         app.run(debug=True, host='0.0.0.0', port=8080)
+
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        app.run(debug=True, host='0.0.0.0')
+    create_app()

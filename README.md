@@ -1,19 +1,22 @@
 # ATAY: Ağ Tabanlı Afet Yönetim Sistemi
----
 
 ## Definitions:
----
 
-* ATAY: Ağ Tabanlı Afet Yönetim(i)
-
-* NBDM: Network Based Disaster Management (ATAY in English)
-
-* Geolocation API
-
-* API key: An Application Programming Interface authentication
+- ATAY: Ağ Tabanlı Afet Yönetim(i)
+- NBDM: Network Based Disaster Management (ATAY in English)
+- Geolocation API
+- API key: An Application Programming Interface authentication
 key for using the Geolocation Services.
 
 <br>
+
+---
+
+Please run the following command before using scripts.
+
+```bash
+$ chmod u+x ./scripts/*.sh
+```
 
 ## Folder structures
 ---

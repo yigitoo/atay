@@ -1,0 +1,54 @@
+CREATE DATABASE IF NOT EXISTS `atay`;
+USE `atay`;
+
+CREATE TABLE IF NOT EXISTS `users` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `user_id` VARCHAR(255) NOT NULL,
+    `name` TEXT NOT NULL,
+    `email` VARCHAR(255) NOT NULL,
+    `password` TEXT NOT NULL,
+    `created_at` DATETIME NOT NULL,
+    `updated_at` DATETIME NOT NULL,
+    UNIQUE (`email`, `user_id`),
+    PRIMARY KEY (`id`)
+);
+
+CREATE TABLE IF NOT EXISTS `structures` (
+    `struct_id` INTEGER NOT NULL AUTO_INCREMENT,
+    `added_by` TEXT NOT NULL,
+    `struct_address` VARCHAR(255) NOT NULL,
+    `risk` INTEGER NOT NULL,
+    `when_risk_appeared` DATETIME NOT NULL,
+    `coordinates` POINT NOT NULL,
+    `x_length` REAL NOT NULL,
+    `y_length` REAL NOT NULL,
+    `z_length` REAL NOT NULL,
+    `card_count` INTEGER NOT NULL,
+    UNIQUE (`struct_id`),
+    PRIMARY KEY (`struct_id`)
+);
+
+CREATE TABLE IF NOT EXISTS `card_dataset` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `struct_id` INTEGER NOT NULL,
+    `card_id` INTEGER NOT NULL,
+    `accel_x` REAL NOT NULL,
+    `accel_y` REAL NOT NULL,
+    `accel_z` REAL NOT NULL,
+    `gyro_x` REAL NOT NULL,
+    `gyro_y` REAL NOT NULL,
+    `gyro_z` REAL NOT NULL,
+    `upload_time` DATETIME NOT NULL,
+    PRIMARY KEY (`id`)
+);
+
+CREATE TABLE IF NOT EXISTS `card_statuses` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `struct_id` INTEGER NOT NULL,
+    `card_id` INTEGER NOT NULL,
+    `x_coordinate` REAL NOT NULL,
+    `y_coordinate` REAL NOT NULL,
+    `z_coordinate` REAL NOT NULL,
+    `is_active` BOOLEAN NOT NULL,
+    PRIMARY KEY (`id`)
+);
