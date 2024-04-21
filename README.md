@@ -18,6 +18,24 @@ Please run the following command before using scripts.
 $ chmod u+x ./scripts/*.sh
 ```
 
+And please create .env.local file like this:
+```bash
+#DB_CREDENTIALS
+HOST=localhost
+PORT=3306
+USERNAME=root
+PASSWORD=yourpassword
+DRIVER=pymysql
+DIALECT=mysql
+DB_NAME=atay
+USERS_TABLE=users
+STRUCTURES_TABLE=structures
+CARD_DATASETS_TABLE=card_datasets
+CARD_STATUSES_TABLE=card_statuses
+SECRET_KEY=e58c587c-7c6d-415a-805b-fbabbc264308 # you can create it with uuid.uuid4()
+
+```
+
 ## Folder structures
 ---
 

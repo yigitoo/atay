@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS `structures` (
     PRIMARY KEY (`struct_id`)
 );
 
-CREATE TABLE IF NOT EXISTS `card_dataset` (
+CREATE TABLE IF NOT EXISTS `card_datasets` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `struct_id` INTEGER NOT NULL,
     `card_id` INTEGER NOT NULL,
