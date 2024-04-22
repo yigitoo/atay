@@ -5,14 +5,15 @@ from flask import (
     url_for,
 
     render_template,
+    send_from_directory,
+    send_file,
 
     jsonify,
     make_response
 )
 
 # For Database Clients
-#NOTE: "server" package/folder is created by me. (current folder by the way.)
-from server.database import (
+from database import (
     db,
     User,
 )
@@ -61,6 +62,15 @@ def index():
         'code': 200,
         'description': 'Welcome to the ATAY Backend/Serverside.'
     }
+
+@app.route('/favicon.ico')
+def favicon():
+    return make_response(send_file(os.path.join(
+            app.root_path,
+            app.static_folder+'/ATAY.png' # or /favicon.ico
+        )),
+        200
+    )
 
 
 # decorator for verifying the JWT
