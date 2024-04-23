@@ -28,7 +28,7 @@ class User(db.Model):
     password = Column(TEXT, nullable=False)
 
     created_at = Column(DATETIME, default=datetime.datetime.now(UTC), nullable=False)
-    updated_at = Column(DATETIME, onupdate=datetime.datetime.now(UTC), nullable=True)
+    updated_at = Column(DATETIME, default=datetime.datetime.now(UTC), onupdate=datetime.datetime.now(UTC), nullable=True)
 
     def __repr__(self) -> str:
         return '<User %s>' % self.user_id
@@ -44,7 +44,7 @@ class Structure(db.Model):
     risk = Column(INTEGER, default=1, nullable=False)
     when_risk_appeared = Column(DATETIME, default=None, nullable=True)
 
-    coordinates = Column(Geometry('POINT'), nullable=False)
+    coordinates = Column(TEXT, nullable=False)
     x_length = Column(REAL, nullable=False)
     y_length = Column(REAL, nullable=False)
     z_length = Column(REAL, nullable=False)

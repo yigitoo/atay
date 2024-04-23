@@ -57,6 +57,7 @@ del cfg
 db.init_app(app)
 db.app = app
 
+#--------------------------
 
 @app.get('/')
 @app.get('/index')
@@ -71,11 +72,20 @@ def index():
 def favicon():
     return make_response(send_file(os.path.join(
             app.root_path,
-            app.static_folder+'/ATAY.png' # or /favicon.ico
+            app.static_folder+'/ATAY.png' # or /favicon.ico | i prefer this.
         )),
         200
     )
 
+@app.route('/robots.txt')
+def robots_txt():
+    return send_file(os.path.join(
+            app.root_path,
+            app.static_folder
+        )+'/robots.txt'), 200
+
+
+#--------------------------
 
 # decorator for verifying the JWT
 def token_required(f):
@@ -109,19 +119,19 @@ def login():
     if not auth or not auth.get('email') or not auth.get('password'):
         # returns 401 if any email or / and password is missing
         return make_response(
-            'Could not verify',
+            'Could not verify!\n',
             401,
             {'WWW-Authenticate' : 'Basic realm ="Login required!"'}
         )
 
-    user = User.query\
-        .filter_by(email = auth.get('email'))\
-        .first()
+    user = User.query.filter_by(
+            email = auth.get('email')
+        ).first()
 
     if not user:
         # returns 401 if user does not exist
         return make_response(
-            'Could not verify',
+            'Could not verify!\n',
             401,
             {'WWW-Authenticate' : 'Basic realm ="User does not exist!"'}
         )
@@ -136,7 +146,7 @@ def login():
         return make_response(jsonify({'token' : token}), 201)
     # returns 403 if password is wrong
     return make_response(
-        'Could not verify',
+        'Could not verify!\n',
         403,
         {'WWW-Authenticate' : 'Basic realm ="Wrong Password!"'}
     )
@@ -174,7 +184,7 @@ def signup():
 
 @app.route('/getAllUsers', methods =['GET'])
 @token_required
-def get_all_users():
+def get_all_users(session_user: User):
     # querying the database
     # for all the entries in it
     users = User.query.all()
@@ -196,20 +206,54 @@ def get_all_users():
 
 @app.route('/addStructure', methods =['POST'])
 @token_required
-def add_structure():
+def add_structure(session_user):
     payload = request.get_json()
 
     if not payload:
         return make_response(
-            'Could not verify',
+            'Could not verify!\n',
             401,
             {'WWW-Authenticate' : 'Basic realm ="Structure payload is not properly true!"'}
         )
 
+    payload_must_have_keylist = [
+        'added_by', 'struct_address',
+        'lat', 'lng'
+        'x_length', 'y_length', 'z_length'
+    ]
+
+    for key in payload_must_have_keylist:
+        if key not in payload.keys():
+            return make_response(
+                'We could not add structure for insufficient or incorrect JSON keys!',
+                401,
+                {'WWW-Authenticate' : 'Basic realm ="Structure keys are not added properly!"'}
+            )
+    
+    if "card_count" in payload.keys():
+        structure = Structure(
+            added_by = payload.get('added_by'),
+            struct_address = payload.get('struct_address'),
+            coordinates = payload.get('lat')+';'+payload.get('lng'),
+            x_length = payload.get('x_length'),
+            y_length = payload.get('y_length'),
+            z_length = payload.get('z_length'),
+            card_count = payload.get('card_count')
+        )
+
+        db.session.add(structure)
+        db.session.commit()
+
     else:
         structure = Structure(
-            struct_id = payload.get()
+            added_by = payload.get('added_by'),
+            struct_address = payload.get('struct_address'),
+            coordinates = payload.get('lat')+';'+payload.get('lng'),
+            x_length = payload.get('x_length'),
+            y_length = payload.get('y_length'),
+            z_length = payload.get('z_length'),
         )
+
         db.session.add(structure)
         db.session.commit()
 @app.route('/updateCardStatus', methods =['POST'])
@@ -233,6 +277,7 @@ def delete_structure():
 @app.route('/deleteUser', methods=['POST'])
 def delete_user():
     pass
+
 
 def create_app():
     with app.app_context():

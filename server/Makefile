@@ -1,7 +1,7 @@
 all: default
 
 default:
-	python main.py
+	python server.py
 
 i: install
 
