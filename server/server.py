@@ -16,6 +16,9 @@ from flask import (
 from database import (
     db,
     User,
+    Structure,
+    CardStatus,
+    CardDataset
 )
 import sqlalchemy as sa
 
@@ -63,6 +66,7 @@ def index():
         'description': 'Welcome to the ATAY Backend/Serverside.'
     }
 
+# For favicon.ico service.
 @app.route('/favicon.ico')
 def favicon():
     return make_response(send_file(os.path.join(
@@ -189,6 +193,33 @@ def get_all_users(current_user):
         })
 
     return jsonify({'users': output})
+
+@app.route('/addStructure', methods =['POST'])
+@token_required
+def add_structure():
+    pass
+
+@app.route('/updateCardStatus', methods =['POST'])
+@app.post('/changeCardStatus')
+@token_required
+def change_card_status():
+    pass
+
+@app.route('/addCardData', methods=['POST'])
+@token_required
+def add_card_data():
+    pass
+
+
+
+@app.route('/deleteStructure', methods =['POST'])
+@token_required
+def delete_structure():
+    pass
+
+@app.route('/deleteUser', methods=['POST'])
+def delete_user():
+    pass
 
 def create_app():
     with app.app_context():

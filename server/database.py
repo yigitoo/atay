@@ -30,8 +30,8 @@ class User(db.Model):
     created_at = Column(DATETIME, default=datetime.datetime.now(UTC), nullable=False)
     updated_at = Column(DATETIME, onupdate=datetime.datetime.now(UTC), nullable=True)
 
-    def __repr__(self):
-        return '<User %r>' % self.public_id
+    def __repr__(self) -> str:
+        return '<User %s>' % self.user_id
 
 class Structure(db.Model):
     __tablename__ = 'structures'
@@ -39,16 +39,20 @@ class Structure(db.Model):
 
     added_by = Column(TEXT, nullable=False)
     struct_address = Column(TEXT, nullable=False)
+    is_collapsed = Column(BOOLEAN, default=False, nullable=False)
 
-    risk = Column(INTEGER, nullable=False)
-    when_risk_appeared = Column(DATETIME, nullable=False)
+    risk = Column(INTEGER, default=1, nullable=False)
+    when_risk_appeared = Column(DATETIME, default=None, nullable=True)
 
     coordinates = Column(Geometry('POINT'), nullable=False)
     x_length = Column(REAL, nullable=False)
     y_length = Column(REAL, nullable=False)
     z_length = Column(REAL, nullable=False)
 
-    card_count = Column(INTEGER, nullable=False)
+    card_count = Column(INTEGER, default=4, nullable=False)
+
+    def __repr__(self) -> str:
+        return '<Structure: %d>' % self.struct_id
 
 class CardDataset(db.Model):
     __tablename__ = 'card_datasets'
@@ -67,6 +71,8 @@ class CardDataset(db.Model):
 
     upload_time = Column(DATETIME, nullable=False)
 
+    def __repr__(self) -> str:
+        return '<CarDataset: %d>' % self.id
 
 class CardStatus(db.Model):
     __tablename__ = 'card_statuses'
@@ -80,3 +86,6 @@ class CardStatus(db.Model):
     z_coordinate = Column(DOUBLE, nullable=False)
 
     is_active = Column(BOOLEAN, nullable=False)
+
+    def __repr__(self) -> str:
+        return '<CardStatus: %d>' % self.id

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS `structures` (
     `struct_id` INTEGER NOT NULL AUTO_INCREMENT,
     `added_by` TEXT NOT NULL,
     `struct_address` VARCHAR(255) NOT NULL,
+    `is_collapsed` BOOLEAN NOT NULL,
     `risk` INTEGER NOT NULL,
     `when_risk_appeared` DATETIME NOT NULL,
     `coordinates` POINT NOT NULL,
