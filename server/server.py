@@ -174,7 +174,7 @@ def signup():
 
 @app.route('/getAllUsers', methods =['GET'])
 @token_required
-def get_all_users(current_user):
+def get_all_users():
     # querying the database
     # for all the entries in it
     users = User.query.all()
@@ -197,8 +197,21 @@ def get_all_users(current_user):
 @app.route('/addStructure', methods =['POST'])
 @token_required
 def add_structure():
-    pass
+    payload = request.get_json()
 
+    if not payload:
+        return make_response(
+            'Could not verify',
+            401,
+            {'WWW-Authenticate' : 'Basic realm ="Structure payload is not properly true!"'}
+        )
+
+    else:
+        structure = Structure(
+            struct_id = payload.get()
+        )
+        db.session.add(structure)
+        db.session.commit()
 @app.route('/updateCardStatus', methods =['POST'])
 @app.post('/changeCardStatus')
 @token_required

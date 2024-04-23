@@ -19,6 +19,7 @@ try:
         'card_datasets',
     ]
     table_name = table_names[-1]
+
     sql_query = 'SELECT * FROM %s' % table_name
     cursor.execute(sql_query)
     records = cursor.fetchall()
@@ -26,16 +27,15 @@ try:
     print('Total rows count: %d records' % len(records))
 
     for row in records:
-        pass
+        pass #@TODO: Implement here later...
 
     cursor.close()
 
 except pymysql.Error as err:
-    print("Error reading data from MySQL table", err)
-
+    print("Error reading data from MySQL table\nErr: ", err)
 finally:
     if conn.is_connected():
         conn.close()
         cursor.close()
-        print('MySQL connection is closed.')
+        print('MySQ L connection is closed.')
 
