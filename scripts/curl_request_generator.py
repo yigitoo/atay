@@ -2,7 +2,7 @@
 
 def create_curl_request():
     '''
-        @description: To create cURL query.
+        @description: To create cURL query. (we are genearating queries to testing API endpoints)
     '''
     is_token_required = input('Is token required?: ')
     token = input('Token: ') if is_token_required.lower() in ['y', 'yes'] else ''

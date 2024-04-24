@@ -1,5 +1,7 @@
 # ATAY: Ağ Tabanlı Afet Yönetim Sistemi
 
+## !!! documentation process are not completed and the project is in-development !!!
+
 ## Definitions:
 
 - ATAY: Ağ Tabanlı Afet Yönetim(i)
