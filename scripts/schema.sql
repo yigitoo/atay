@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `structures` (
     `is_collapsed` BOOLEAN NOT NULL,
     `risk` INTEGER NOT NULL,
     `when_risk_appeared` DATETIME NOT NULL,
-    `coordinates` POINT NOT NULL,
+    `coordinates` TEXT NOT NULL,
     `x_length` REAL NOT NULL,
     `y_length` REAL NOT NULL,
     `z_length` REAL NOT NULL,

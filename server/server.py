@@ -4,13 +4,14 @@ from flask import (
     redirect,
     url_for,
 
-    render_template,
-    send_from_directory,
     send_file,
 
     jsonify,
     make_response
 )
+
+# For Requst Responses
+from errors import Error
 
 # For Database Clients
 from database import (
@@ -206,7 +207,7 @@ def get_all_users(session_user: User):
 
 @app.route('/addStructure', methods =['POST'])
 @token_required
-def add_structure(session_user):
+def add_structure(session_user: User):
     payload = request.get_json()
 
     if not payload:
@@ -222,19 +223,30 @@ def add_structure(session_user):
         'x_length', 'y_length', 'z_length'
     ]
 
+    lat, lng = "", ""
+    
     for key in payload_must_have_keylist:
+
         if key not in payload.keys():
-            return make_response(
-                'We could not add structure for insufficient or incorrect JSON keys!',
-                401,
-                {'WWW-Authenticate' : 'Basic realm ="Structure keys are not added properly!"'}
-            )
+
+            if (key == "coordinates") and (payload.get('coordinates') not in [None, '']):
+                lat, lng = payload.get('coordinates').split(';')
+            else:
+                return make_response(
+                    'We could not add structure for insufficient or incorrect JSON keys!',
+                    401,
+                    {'WWW-Authenticate' : 'Basic realm ="Structure keys are not added properly!"'}
+                )
+            
+
+    lat, lng = payload.get('lat'), payload.get('lng')
+        
     
     if "card_count" in payload.keys():
         structure = Structure(
             added_by = payload.get('added_by'),
             struct_address = payload.get('struct_address'),
-            coordinates = payload.get('lat')+';'+payload.get('lng'),
+            coordinates = lat+';'+lng,
             x_length = payload.get('x_length'),
             y_length = payload.get('y_length'),
             z_length = payload.get('z_length'),
@@ -256,6 +268,7 @@ def add_structure(session_user):
 
         db.session.add(structure)
         db.session.commit()
+
 @app.route('/updateCardStatus', methods =['POST'])
 @app.post('/changeCardStatus')
 @token_required

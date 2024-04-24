@@ -87,3 +87,10 @@ SECRET_KEY=e58c587c-7c6d-415a-805b-fbabbc264308 # you can create it with uuid.uu
 ```
 <br>
 
+# To see a detailed example DB Diagram of ATAY:
+---
+
+![ATAY Database Diagram](assets/atay_db_diagram.png)
+
+_P.S: If you want to see exact database variable names. see the ```server/database.py```_
+
