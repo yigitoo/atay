@@ -42,7 +42,7 @@ class Structure(db.Model):
     is_collapsed = Column(BOOLEAN, default=False, nullable=False)
 
     risk = Column(INTEGER, default=1, nullable=False)
-    when_risk_appeared = Column(DATETIME, default=None, nullable=True)
+    when_risk_appeared = Column(DATETIME, default=None)
 
     coordinates = Column(TEXT, nullable=False)
     x_length = Column(REAL, nullable=False)
@@ -50,6 +50,7 @@ class Structure(db.Model):
     z_length = Column(REAL, nullable=False)
 
     card_count = Column(INTEGER, default=4, nullable=False)
+    created_at = Column(DATETIME, default=datetime.datetime.now(UTC), nullable=False)
 
     def __repr__(self) -> str:
         return '<Structure: %d>' % self.struct_id

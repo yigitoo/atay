@@ -19,12 +19,13 @@ CREATE TABLE IF NOT EXISTS `structures` (
     `struct_address` VARCHAR(255) NOT NULL,
     `is_collapsed` BOOLEAN NOT NULL,
     `risk` INTEGER NOT NULL,
-    `when_risk_appeared` DATETIME NOT NULL,
+    `when_risk_appeared` DATETIME NULL,
     `coordinates` TEXT NOT NULL,
     `x_length` REAL NOT NULL,
     `y_length` REAL NOT NULL,
     `z_length` REAL NOT NULL,
     `card_count` INTEGER NOT NULL,
+    `created_at` DATETIME NOT NULL,
     UNIQUE (`struct_id`),
     PRIMARY KEY (`struct_id`)
 );

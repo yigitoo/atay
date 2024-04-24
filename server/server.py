@@ -1,6 +1,9 @@
 from flask import (
     Flask,
+
     request,
+    Response,
+    
     redirect,
     url_for,
 
@@ -11,7 +14,7 @@ from flask import (
 )
 
 # For Requst Responses
-from errors import Error
+from responses import Responses
 
 # For Database Clients
 from database import (
@@ -38,31 +41,32 @@ import os
 from functools import wraps
 
 app = Flask(__name__, template_folder=None, static_folder='static')
-app._config = {
+_config = {
     **os.environ,  # override loaded values with environment variables
     **dotenv_values(".env.shared"),  # load shared development variables
     **dotenv_values(".env.local"),  # load sensitive variables
 }
-app.config['SECRET_KEY'] = app._config.get('SECRET_KEY')
-cfg = app._config
+app.config['SECRET_KEY'] = _config.get('SECRET_KEY')
+app._config = _config
 
 app.config['SQLALCHEMY_DATABASE_URI'] = sa.URL.create(
-    cfg['DIALECT']+'+'+cfg['DRIVER'],
-    username=cfg['USERNAME'], password=cfg['PASSWORD'],
-    host=cfg['HOST'], port=cfg['PORT'],
-    database=cfg['DB_NAME']
+    _config['DIALECT']+'+'+_config['DRIVER'],
+    username=_config['USERNAME'], password=_config['PASSWORD'],
+    host=_config['HOST'], port=_config['PORT'],
+    database=_config['DB_NAME']
 )
 
-del cfg
+del _config
 
 db.init_app(app)
 db.app = app
 
-#--------------------------
-
+#----------------------------
+# General site skeleton.
+#----------------------------
 @app.get('/')
 @app.get('/index')
-def index():
+def index() -> Response:
     return {
         'code': 200,
         'description': 'Welcome to the ATAY Backend/Serverside.'
@@ -70,7 +74,7 @@ def index():
 
 # For favicon.ico service.
 @app.route('/favicon.ico')
-def favicon():
+def favicon() -> Response:
     return make_response(send_file(os.path.join(
             app.root_path,
             app.static_folder+'/ATAY.png' # or /favicon.ico | i prefer this.
@@ -79,15 +83,15 @@ def favicon():
     )
 
 @app.route('/robots.txt')
-def robots_txt():
+def robots_txt() -> Response:
     return send_file(os.path.join(
             app.root_path,
             app.static_folder
         )+'/robots.txt'), 200
 
-
 #--------------------------
-
+# Middlewares
+#--------------------------
 # decorator for verifying the JWT
 def token_required(f):
     @wraps(f)
@@ -111,9 +115,24 @@ def token_required(f):
 
     return decorated
 
-# route for logging user in
+def check_coordinate_limits(lat: str, lng: str) -> bool:
+    if not (lat.split(".")[0] <= 90 and lat.split(".")[0] >= -90):
+        return False
+
+    if not (lng.split(".")[0] <= 180 and lat.split(".")[0] >= -180):
+        return False
+
+    return True
+
+#--------------------------
+# Authorization Steps
+#--------------------------
 @app.route('/login', methods =['POST'])
-def login():
+def login() -> Response:
+    '''
+        @description: LogIn Route.
+    '''
+
     # creates dictionary of form data
     auth = request.get_json()
 
@@ -141,7 +160,7 @@ def login():
         # generates the JWT Token
         token = jwt.encode({
             'user_id': user.user_id,
-            'exp' : datetime.now(UTC) + timedelta(minutes = 30)
+            'exp' : datetime.now(UTC) + timedelta(days = 1)
         }, app.config['SECRET_KEY'])
 
         return make_response(jsonify({'token' : token}), 201)
@@ -152,9 +171,12 @@ def login():
         {'WWW-Authenticate' : 'Basic realm ="Wrong Password!"'}
     )
 
-# signup route
 @app.route('/signup', methods =['POST'])
-def signup():
+def signup() -> Response:
+    '''
+        @description: SignUp Route.
+    '''
+
     # creates a dictionary of the form data
     data = request.get_json()
 
@@ -183,9 +205,15 @@ def signup():
         # returns 202 if user already exists
         return make_response('User already exists. Please Log in.', 202)
 
+#--------------------------
+
 @app.route('/getAllUsers', methods =['GET'])
+@app.get('/fetchAllUsers')
 @token_required
-def get_all_users(session_user: User):
+def get_all_users(session_user: User) -> Response:
+    '''
+        @description: Route for fetching all Users (admin) stored in DB.
+    '''
     # querying the database
     # for all the entries in it
     users = User.query.all()
@@ -205,11 +233,12 @@ def get_all_users(session_user: User):
 
     return jsonify({'users': output})
 
-@app.route('/addStructure', methods =['POST'])
-@token_required
-def add_structure(session_user: User):
-    payload = request.get_json()
 
+@app.route('/addStructure', methods=['POST'])
+@token_required
+def add_structure(session_user: User) -> Response:
+    payload = request.get_json()
+    print(session_user)
     if not payload:
         return make_response(
             'Could not verify!\n',
@@ -218,8 +247,8 @@ def add_structure(session_user: User):
         )
 
     payload_must_have_keylist = [
-        'added_by', 'struct_address',
-        'lat', 'lng'
+        'struct_address',
+        'lat', 'lng',
         'x_length', 'y_length', 'z_length'
     ]
 
@@ -237,14 +266,15 @@ def add_structure(session_user: User):
                     401,
                     {'WWW-Authenticate' : 'Basic realm ="Structure keys are not added properly!"'}
                 )
-            
-
-    lat, lng = payload.get('lat'), payload.get('lng')
+    if (lat, lng) == ('', ''):
+        lat, lng = payload.get('lat'), payload.get('lng')
         
+    if not check_coordinate_limits(lat, lng):
+        return make_response('Latitude and longtitude limits exceeded.', 500)
     
     if "card_count" in payload.keys():
         structure = Structure(
-            added_by = payload.get('added_by'),
+            added_by = session_user.user_id,
             struct_address = payload.get('struct_address'),
             coordinates = lat+';'+lng,
             x_length = payload.get('x_length'),
@@ -258,7 +288,7 @@ def add_structure(session_user: User):
 
     else:
         structure = Structure(
-            added_by = payload.get('added_by'),
+            added_by = session_user.user_id,
             struct_address = payload.get('struct_address'),
             coordinates = payload.get('lat')+';'+payload.get('lng'),
             x_length = payload.get('x_length'),
@@ -268,29 +298,61 @@ def add_structure(session_user: User):
 
         db.session.add(structure)
         db.session.commit()
-
-@app.route('/updateCardStatus', methods =['POST'])
-@app.post('/changeCardStatus')
-@token_required
-def change_card_status():
-    pass
-
-@app.route('/addCardData', methods=['POST'])
-@token_required
-def add_card_data():
-    pass
-
+    
+    return make_response('Successfully added!', 200)
 
 
 @app.route('/deleteStructure', methods =['POST'])
 @token_required
-def delete_structure():
-    pass
+def delete_structure(session_user: User) -> Response:
+    payload = request.get_json()
+
+    if not payload:
+        pass
+
+    if (payload.get('struct_id') != None) and (type(payload.get('stuct_id') == int)):
+        struct_to_be_deleted = Structure.query.filter_by(
+                struct_id=payload.get('struct_id')
+        ).first()
+
+        db.session.delete(struct_to_be_deleted)
+        db.session.commit()
+
+        return make_response("Successfully deleted Struct with ID: %s\n" % (payload.get('struct_id')),
+                200)
+    return make_response("Could not delete structure", 401)
+
 
 @app.route('/deleteUser', methods=['POST'])
-def delete_user():
-    pass
+@token_required
+def delete_user(session: User) -> Response:
+    payload = request.get_json()
 
+    if not payload:
+        pass
+ 
+    if (payload.get('user_id') != None) and (type(payload.get('user_id') == str)):
+        user_to_be_deleted = User.query.filter_by(
+            user_id=payload.get('user_id')
+        ).first()
+
+        db.session.delete(user_to_be_deleted)
+        db.session.commit()
+
+        return make_response("Successfully deleted User with ID: %s\n" % (payload.get('user_id')),
+                200)
+    return make_response("Could not delete structure", 401)
+
+
+@app.route('/registerCard', methods=['POST'])
+@token_required
+def register_card(session_user: User) -> Response:
+    return make_response('', 200)
+
+@app.route('/addCardData', methods=['POST'])
+@token_required
+def add_card_data(session_user: User):
+    pass
 
 def create_app():
     with app.app_context():
