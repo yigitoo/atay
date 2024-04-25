@@ -37,6 +37,12 @@ from datetime import datetime, timedelta, UTC
 # For access to the .env.* files
 from dotenv import dotenv_values
 
+# For functions that helps do develop faster
+from utils import (
+    float_list,
+    ConvertError
+)
+
 import os
 from functools import wraps
 
@@ -108,7 +114,6 @@ def token_required(f):
         if not token:
             return res.forbidden('This page is not for you.')
 
-        # decoding the payload to fetch the stored details
         try:
             data = jwt.decode(token, app.config['SECRET_KEY'], algorithms=['HS256'])
         except jwt.exceptions.ExpiredSignatureError:
@@ -117,6 +122,11 @@ def token_required(f):
         current_user = User.query.filter_by(
             user_id = data['user_id']
         ).first()
+
+        if not current_user:
+            return res.unauthorized(
+                'User not found with id of %s' % data['user_id']
+            )
 
         # returns the current logged in users context to the routes
         return  f(current_user, *args, **kwargs)
@@ -145,7 +155,8 @@ def token_required_card(f):
             return res.token_expired()
 
         current_card = Card.query.filter_by(
-            id = data['id']
+            struct_id = data.get('struct_id'),
+            card_id = data.get('card_id')
         ).first()
 
         if not current_card:
@@ -311,8 +322,9 @@ def register_card(session_user: User) -> Response:
             
 
             token = jwt.encode({
-                'id': Card.id,
-                'exp' : datetime.now(UTC) + timedelta(days=exp_duration)
+                'struct_id': auth.get('struct_id'),
+                'card_id': auth.get('card_id'),
+                'exp' : datetime.now(UTC) + timedelta(days=expiration_days)
             }, app.config['SECRET_KEY'])
 
             return res.ok({
@@ -331,7 +343,7 @@ def register_card(session_user: User) -> Response:
 
 @app.route('/postponeDeadlineOfCard', methods=['POST'])
 @token_required
-def postpone_to_expiration_deadline_of_card():
+def postpone_to_expiration_deadline_of_card(session_user: User) -> Response:
     '''
         @description: Postpone to expiration deadline of JWT tokens
         and generate new one.
@@ -539,7 +551,51 @@ def add_card_data(session_card: Card):
         We are use them after in AI model.
     '''
     
-    return res.ok('nil')
+    payload = request.get_json()
+
+    if not payload:
+        return res.iserr('You must send data via JSON')
+
+    struct_id = payload.get('struct_id')
+    card_id = payload.get('card_id')
+
+    card = Card.query.filter_by(
+        struct_id = struct_id,
+        card_id = card_id
+    ).first()
+
+    if not card:
+        res.iserr('Card not found!')
+
+    gyro = payload.get('gyro').split(';')
+    acceleration = payload.get('accel').split(';')
+
+    try:
+        gyro = float_list(gyro)
+        acceleration = float_list(acceleration)
+    except ConvertError:
+        res.iserr('Gyro / Acceleration data is not supplied properly. (Look at the datatypes)')
+    
+
+    card_data = CardDataset(
+        struct_id = struct_id,
+        card_id = card_id,
+        
+        gyro_x = gyro[0],
+        gyro_y = gyro[1],
+        gyro_z = gyro[2],
+
+        accel_x = acceleration[0],
+        accel_y = acceleration[1],
+        accel_z = acceleration[2],
+
+        upload_time = datetime.now(UTC)
+    )
+
+    db.session.add(card_data)
+    db.session.commit()
+
+    return res.ok('CardData added to DB with CardDataset')
 
 #--------------------------
 

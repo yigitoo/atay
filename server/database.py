@@ -86,7 +86,7 @@ class Card(db.Model):
     y_coordinate = Column(DOUBLE, nullable=False)
     z_coordinate = Column(DOUBLE, nullable=False)
 
-    is_active = Column(BOOLEAN, default=True, nullable=False)
+    is_active = Column(BOOLEAN, default=False, nullable=False)
     expires_in = Column(DATETIME, nullable=False)
     
     def __repr__(self) -> str:

@@ -7,11 +7,15 @@ CREATE TABLE IF NOT EXISTS `users` (
     `name` TEXT NOT NULL,
     `email` VARCHAR(255) NOT NULL,
     `password` TEXT NOT NULL,
-    `created_at` DATETIME NOT NULL,
-    `updated_at` DATETIME NOT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
     UNIQUE (`email`, `user_id`),
     PRIMARY KEY (`id`)
 );
+
+INSERT INTO `users` ( `user_id`, `name`, `email`, `password` )
+VALUES ( 'ADMIN', 'ADMIN', 'ADMIN@ATAY', 'scrypt:32768:8:1$YIRrJDcHFhbVAe0I$dfd57ab9ae62bf9783ef614594ce6e2fb7880e7564c6c9c33f2d03ac71a382284ed556818269b9b6ea9fd6f23c35677ac2185b496671913ac6c6cd7646e3ed38' );
+
 
 CREATE TABLE IF NOT EXISTS `structures` (
     `struct_id` INTEGER NOT NULL AUTO_INCREMENT,
