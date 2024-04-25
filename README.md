@@ -41,51 +41,50 @@ SECRET_KEY=e58c587c-7c6d-415a-805b-fbabbc264308 # you can create it with uuid.uu
 ## Folder structures
 ---
 
-```
-📦ai (This folder for creating an ai application for ATAY System)
- ┣ 📂data
- ┃ ┗ 📜file.txt
- ┣ 📜model.py
- ┗ 📜__init__.py
-📦Arduino (Arduino projects used in ATAY System)
- ┗ 📂ATAY
- ┃ ┣ 📂data (This folder is used for storing server data and website files)
- ┃ ┃ ┣ 📂addBuilding
- ┃ ┃ ┃ ┗ 📜index.html
- ┃ ┃ ┣ 📜anamenu.html
- ┃ ┃ ┣ 📜highcharts.js (library)
- ┃ ┃ ┣ 📜index.html
- ┃ ┃ ┣ 📜leaflet.js (library)
- ┃ ┃ ┣ 📜map.html
- ┃ ┗ 📜ATAY.ino (Arduino C++ code for individual microcontrollers in ATAY System)
-📦server (Main server folder for backend of this project)
- ┣ 📂static
- ┃ ┗ 📜robots.txt
- ┣ 📜.env.local
- ┣ 📜database.py
- ┣ 📜Makefile
- ┣ 📜queries.sql (For creating database tables.)
- ┗ 📜requirements.txt
- 📦website
- ┣ 📂public
- ┃ ┗ 📜vite.svg
- ┣ 📂src
- ┃ ┣ 📂assets
- ┃ ┃ ┗ 📜react.svg
- ┃ ┣ 📜App.css
- ┃ ┣ 📜App.jsx
- ┃ ┣ 📜index.css
- ┃ ┗ 📜main.jsx
- ┣ 📜.eslintrc.cjs
- ┣ 📜.gitignore
- ┣ 📜index.html
- ┣ 📜package-lock.json
- ┣ 📜package.json
- ┣ 📜README.md
- ┣ 📜vite.config.js
- ┗ 📜tailwind.config.js
-📜.gitignore
-📜README.md (This file)
+```markdown
+ .
+├──  ai
+│  ├──  __init__.py
+│  ├──  data_fetcher.py
+│  └──  model.py
+├──  assets
+│  └──  atay_db_diagram.png
+├──  atay-embedded
+│  └──  test.py
+├──  scripts
+│  ├──  curl_request_generator.py
+│  ├──  schema.sql
+│  ├──  setup_db.bat
+│  └──  setup_db.sh
+├──  server
+│  ├──  __pycache__
+│  │  ├──  database.cpython-311.pyc
+│  │  ├──  mylogger.cpython-311.pyc
+│  │  ├──  responses.cpython-311.pyc
+│  │  └──  utils.cpython-311.pyc
+│  ├──  config
+│  │  ├──  1-stderr-file.json
+│  │  ├──  1-stderr-file.yaml
+│  │  ├──  2-stderr-json-file.json
+│  │  └──  2-stderr-json-file.yaml
+│  ├──  logs
+│  │  └──  atay.log
+│  ├──  static
+│  │  ├──  ATAY.png
+│  │  ├──  favicon.ico
+│  │  └── 󰚩 robots.txt
+│  ├──  .env.local
+│  ├──  .gitignore
+│  ├──  database.py
+│  ├──  Makefile
+│  ├──  mylogger.py
+│  ├──  requirements.txt
+│  ├──  responses.py
+│  ├──  server.py
+│  └──  utils.py
+├──  README.md
+└──  TODO.md
+[yigit@excaliburg870
 ```
 <br>
 
