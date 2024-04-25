@@ -26,7 +26,6 @@ class Responses:
             500
         )
 
-
     @staticmethod
     def OK(msg: str) -> Response:
         return Response.ok(msg)
