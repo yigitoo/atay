@@ -36,11 +36,16 @@ curl -H 'Content-Type: application/json' -d '{"email": "yigit@mail", "password":
 Login:
 curl -H 'Content-Type: application/json' -d '{"email": "yigit@mail", "password": "0412"}' -X POST http://localhost:8080/login
 
+DeleteStructure:
+curl -H 'x-access-token: TOKEN' -X {"struct_id": 1} http://localhost:8080/deleteStructure
 
+AddStructure:
+curl -H 'x-access-token: TOKEN' -H 'Content-Type: application/json' -d '{"struct_address": "Çeştepe", "lat": "14.123", "lng": "153.321", "x_length": 10, "y_length": 10, "z_length": 10}' -X POST http://localhost:8080/addStructure
+
+DeleteUser
 '''
 
 try:
     create_curl_request()
 except KeyboardInterrupt:
-    print()
-    exit()
+    print() ; exit()

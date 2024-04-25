@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS `card_datasets` (
     PRIMARY KEY (`id`)
 );
 
-CREATE TABLE IF NOT EXISTS `card_statuses` (
+CREATE TABLE IF NOT EXISTS `cards` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `struct_id` INTEGER NOT NULL,
     `card_id` INTEGER NOT NULL,
@@ -52,5 +52,11 @@ CREATE TABLE IF NOT EXISTS `card_statuses` (
     `y_coordinate` REAL NOT NULL,
     `z_coordinate` REAL NOT NULL,
     `is_active` BOOLEAN NOT NULL,
+    `expires_in` DATETIME NOT NULL,
     PRIMARY KEY (`id`)
 );
+
+/*
+-- P.S: I use x/y/z_length for dimensions of structures.
+-- And I use x/y/z_coordinates position of individual PCB cards in/on/... a structure.
+*/

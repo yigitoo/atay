@@ -75,8 +75,8 @@ class CardDataset(db.Model):
     def __repr__(self) -> str:
         return '<CarDataset: %d>' % self.id
 
-class CardStatus(db.Model):
-    __tablename__ = 'card_statuses'
+class Card(db.Model):
+    __tablename__ = 'cards'
     id = Column(INTEGER, primary_key=True, nullable=False)
 
     struct_id = Column(INTEGER, nullable=False)
@@ -86,7 +86,8 @@ class CardStatus(db.Model):
     y_coordinate = Column(DOUBLE, nullable=False)
     z_coordinate = Column(DOUBLE, nullable=False)
 
-    is_active = Column(BOOLEAN, nullable=False)
-
+    is_active = Column(BOOLEAN, default=True, nullable=False)
+    expires_in = Column(DATETIME, nullable=False)
+    
     def __repr__(self) -> str:
-        return '<CardStatus: %d>' % self.id
+        return '<Card: %d@%d>' % (self.card_id, self.struct_id)
