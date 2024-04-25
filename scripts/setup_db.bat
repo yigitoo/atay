@@ -1,0 +1,1 @@
+mysqlsh -h localhost -u root -p --sql < schema.sql
