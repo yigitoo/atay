@@ -18,3 +18,5 @@
 - [X] Add descriptions to all methods.
 
 - [ ] Add a logger system.
+
+- [ ] Implement addCardData method!

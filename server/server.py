@@ -532,8 +532,8 @@ def delete_user(session: User) -> Response:
 
 @app.route('/addCardData', methods=['POST'])
 @app.post('/insertCardData')
-@token_required
-def add_card_data(session_user: User):
+@token_required_card
+def add_card_data(session_card: Card):
     '''
         @description: We are using this method for insert gyro and acceleration datas.
         We are use them after in AI model.
