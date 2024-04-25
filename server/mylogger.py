@@ -2,13 +2,7 @@ import datetime as dt
 import json
 import logging
 
-import atexit
-import json
-import logging.config
-import logging.handlers
-import pathlib
-
-_logger = logging.getLogger(__name__)  # __name__ is a common choice
+logger = logging.getLogger("atay")  # __name__ is a common choice
 
 LOG_RECORD_BUILTIN_ATTRS = {
     "args",
@@ -83,18 +77,3 @@ class NonErrorFilter(logging.Filter):
     #@override
     def filter(self, record: logging.LogRecord) -> bool | logging.LogRecord:
         return record.levelno <= logging.INFO
-
-
-def setup_logger():
-
-    config_file = pathlib.Path("config/2-stderr-json-file.json")
-    with open(config_file) as f_in:
-        config = json.load(f_in)
-
-    logging.config.dictConfig(config)
-    queue_handler = logging.getHandlerByName("queue_handler")
-    if queue_handler is not None:
-        queue_handler.listener.start()
-        atexit.register(queue_handler.listener.stop)
-
-    logging.basicConfig(level="INFO")
