@@ -7,7 +7,7 @@ token = ''
 
 try:
     with open('token.txt', 'r') as file:
-        token = f.read()
+        token = f.readline()
         if token == '':
             raise ValueError('token.txt is empty!')
 
