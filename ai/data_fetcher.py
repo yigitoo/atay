@@ -33,9 +33,3 @@ try:
 
 except pymysql.Error as err:
     print("Error reading data from MySQL table\nErr: ", err)
-finally:
-    if conn.is_connected():
-        conn.close()
-        cursor.close()
-        print('MySQ L connection is closed.')
-

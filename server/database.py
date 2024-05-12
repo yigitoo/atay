@@ -11,7 +11,6 @@ from sqlalchemy.dialects.mysql import (
     DOUBLE,
     BOOLEAN,
 )
-from geoalchemy2 import Geometry
 
 import datetime
 from datetime import UTC
@@ -84,7 +83,7 @@ class CardDataset(db.Model):
 
 
 class Card(db.Model):
-    __tablename__: str= 'cards'
+    __tablename__: str = 'cards'
 
     id = Column(INTEGER, primary_key=True, nullable=False)
 

@@ -3,4 +3,4 @@ import SPIFFS.h -> For adding token.txt to card
 import FS.h -> For "File" in the source code.
 import WiFi.h -> For connecting internet.
 import HTTPClient.h -> For sending requests.
-import lsm6dsm.h -> Deneyap's IMU.
+import lsm6dsm.h -> Deneyap Kart's IMU.

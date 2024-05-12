@@ -20,7 +20,7 @@ Please run the following command before using scripts.
 $ chmod u+x ./scripts/*.sh
 ```
 
-And please create .env.local file like this:
+And please create .env.local file like this: (in the server folder)
 ```bash
 #DB_CREDENTIALS
 HOST=localhost
