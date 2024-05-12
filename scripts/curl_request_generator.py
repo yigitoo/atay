@@ -30,8 +30,11 @@ def create_curl_request():
     )
 
 '''
+***
+!DEPRECATED!
 Signup:
 curl -H 'Content-Type: application/json' -d '{"email": "yigit@mail", "password": "0412", "name": "Yiğit GÜMÜŞ"}' -X POST http://localhost:8080/signup
+***
 
 Login:
 curl -H 'Content-Type: application/json' -d '{"email": "yigit@mail", "password": "0412"}' -X POST http://localhost:8080/login

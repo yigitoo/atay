@@ -41,15 +41,20 @@ def setup_logger(logtype: str = 'normal'):
 
     logging.config.dictConfig(config)
 
-'''
+"""
+Logger example for usage:
+---
+
 setup_logger()
+
 logger.debug("debug message", extra={"x": "hello"})
 logger.info("info message")
 logger.warning("warning message")
 logger.error("error message")
 logger.critical("critical message")
+
 try:
     1 / 0
 except ZeroDivisionError:
     logger.exception("exception message")
-'''
+"""

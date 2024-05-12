@@ -68,7 +68,7 @@ setup_logger()
 logger.info('DB Connection initialize')
 db.init_app(app)
 db.app = app
-
+app.app_context().push()
 
 #----------------------------
 # General site skeleton.
@@ -272,45 +272,6 @@ def login() -> Response:
     logger.info('/login: Wrong password credential.')
     return res.unauthorized('Wrong password')
 
-
-@app.route('/signup', methods=['POST'])
-def signup() -> Response:
-    """
-        @description: SignUp Route.
-    """
-
-    # creates a dictionary of the json data
-    data = request.get_json()
-
-    # gets name, email and password
-    name, email = data.get('name'), data.get('email')
-    password = data.get('password')
-
-    # checking for existing user
-    user = User.query.filter_by(
-        email=email
-    ).first()
-
-    if not user:
-        # database ORM object
-        user = User(
-            user_id=str(uuid.uuid4()),
-            name=name,
-            email=email,
-            password=generate_password_hash(password),
-        )
-        # insert user
-        db.session.add(user)
-        db.session.commit()
-
-        logger.info('/signup: A new admin was added to the system. User: ' +
-                    '%s | %s ' % (name, email)
-                    )
-        return res.ok('Successfully registered.')
-    else:
-        # returns 202 if user already exists
-        logger.info('/signup: User already exists. Mail: %s .' % email)
-        return res.already_exist('User already exists. Please Log in.')
 
 
 @app.route('/registerCard', methods=['POST'])
