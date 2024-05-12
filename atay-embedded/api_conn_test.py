@@ -18,10 +18,9 @@ except (FileNotFoundError, ValueError) as err:
         with open('token.txt', 'w') as file:
             file.write(token)
 
-
 _req = req.get(f'{backend_root}/fetchAllUsers', headers={
     "x-access-token": token
 })
 
 print(_req.json())
-#TODO: implement this file when completed. Arduino/PCB part.
+# TODO: implement this file when completed. Arduino/PCB part.
