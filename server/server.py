@@ -3,9 +3,6 @@ from flask import (
 
     request,
     Response,
-    
-    redirect,
-    url_for,
 
     send_file,
 
@@ -13,7 +10,7 @@ from flask import (
     make_response
 )
 
-# For Requst Responses
+# For Request Responses
 from responses import Responses as res
 
 # For Database Clients
@@ -28,7 +25,7 @@ import sqlalchemy as sa
 
 # For password security and generate unique IDs
 import uuid
-from  werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 # imports for PyJWT authentication
 import jwt
@@ -59,7 +56,7 @@ app.config['SECRET_KEY'] = _config.get('SECRET_KEY')
 app._config = _config
 
 app.config['SQLALCHEMY_DATABASE_URI'] = sa.URL.create(
-    _config['DIALECT']+'+'+_config['DRIVER'],
+    _config['DIALECT'] + '+' + _config['DRIVER'],
     username=_config['USERNAME'], password=_config['PASSWORD'],
     host=_config['HOST'], port=_config['PORT'],
     database=_config['DB_NAME']
@@ -72,6 +69,7 @@ logger.info('DB Connection initialize')
 db.init_app(app)
 db.app = app
 
+
 #----------------------------
 # General site skeleton.
 #----------------------------
@@ -83,22 +81,25 @@ def index() -> Response:
         'Welcome to the ATAY Backend/Serverside.'
     )
 
+
 # For favicon.ico service.
 @app.route('/favicon.ico')
 def favicon() -> Response:
     return make_response(send_file(os.path.join(
-            app.root_path,
-            app.static_folder+'/ATAY.png' # or /favicon.ico | i prefer this.
-        )),
+        app.root_path,
+        app.static_folder + '/ATAY.png'  # or /favicon.ico | I prefer this.
+    )),
         200
     )
 
-@app.route('/robots.txt')
-def robots_txt() -> Response:
+
+@app.get('/robots.txt')
+def robots_txt() -> tuple[Response, int]:
     return send_file(os.path.join(
-            app.root_path,
-            app.static_folder
-        )+'/robots.txt'), 200
+        app.root_path,
+        app.static_folder
+    ) + '/robots.txt'), 200
+
 
 @app.errorhandler(404)
 def not_found() -> Response:
@@ -114,10 +115,10 @@ def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         token = None
-        
+
         if 'x-access-token' in request.headers:
             token = request.headers['x-access-token']
-        
+
         if not token:
             logger.critical('Token validation error')
             return res.forbidden('This page is not for you.')
@@ -129,7 +130,7 @@ def token_required(f):
             return res.token_expired()
 
         current_user = User.query.filter_by(
-            user_id = data['user_id']
+            user_id=data['user_id']
         ).first()
 
         if not current_user:
@@ -141,19 +142,20 @@ def token_required(f):
                 'User not found with id of %s' % data['user_id']
             )
 
-        # returns the current logged in users context to the routes
-        return  f(current_user, *args, **kwargs)
+        # returns the current logged-in users context to the routes
+        return f(current_user, *args, **kwargs)
 
     return decorated
+
 
 def token_required_card(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         token = None
-        
+
         if 'x-access-token' in request.headers:
             token = request.headers['x-access-token']
-        
+
         if not token:
             logger.critical('Card token validation error.')
             return res.forbidden('This page is not for you.')
@@ -170,12 +172,12 @@ def token_required_card(f):
             return res.token_expired()
 
         current_card = Card.query.filter_by(
-            struct_id = data.get('struct_id'),
-            card_id = data.get('card_id')
+            struct_id=data.get('struct_id'),
+            card_id=data.get('card_id')
         ).first()
 
         if not current_card:
-            log.error(
+            logger.error(
                 'Card not found! %d@%d' % (
                     data.get('card_id'), data.get('struct_id')
                 )
@@ -185,28 +187,30 @@ def token_required_card(f):
                 'Card not found! (Error in Tokenization of cards)'
             )
 
-        # returns the current logged in users context to the routes
-        return  f(current_card, *args, **kwargs)
+        # returns the current logged-in users context to the routes
+        return f(current_card, *args, **kwargs)
 
     return decorated
+
 
 def check_coordinate_limits(lat: str, lng: str) -> bool:
     lat, lng = float(lat), float(lng)
 
-    if not (lat <= 90 and lat >= -90):
+    if not (90 >= lat >= -90):
         return False
 
-    if not (lng <= 180 and lng >= -180):
+    if not (180 >= lng >= -180):
         return False
 
     return True
+
 
 def check_card_limit(struct_id: int, card_id: int) -> bool:
     try:
         struct_id, card_id = int(struct_id), int(card_id)
 
         structure = Structure.query.filter_by(
-            struct_id = struct_id
+            struct_id=struct_id
         ).first()
 
         if not structure:
@@ -218,7 +222,7 @@ def check_card_limit(struct_id: int, card_id: int) -> bool:
 
         if _limit < struct_id:
             return False
-        
+
         return True
     except ValueError:
         logger.error('/registerCard: CONVERT ERROR IN STRUCT_ID OR CARD_ID')
@@ -227,14 +231,15 @@ def check_card_limit(struct_id: int, card_id: int) -> bool:
         )
         return False
 
+
 #--------------------------
 # Authorization Steps
 #--------------------------
-@app.route('/login', methods =['POST'])
+@app.route('/login', methods=['POST'])
 def login() -> Response:
-    '''
+    """
         @description: LogIn Route.
-    '''
+    """
 
     # creates dictionary of json data
     auth = request.get_json()
@@ -245,7 +250,7 @@ def login() -> Response:
         return res.unauthorized('Please give me the Email and Password properly.')
 
     user = User.query.filter_by(
-            email = auth.get('email')
+        email=auth.get('email')
     ).first()
 
     if not user:
@@ -259,19 +264,20 @@ def login() -> Response:
         # generates the JWT Token
         token = jwt.encode({
             'user_id': user.user_id,
-            'exp' : datetime.now(UTC) + timedelta(days = 1)
+            'exp': datetime.now(UTC) + timedelta(days=1)
         }, app.config['SECRET_KEY'])
 
-        return make_response(jsonify({'token' : token}), 201)
+        return make_response(jsonify({'token': token}), 201)
     # returns 403 if password is wrong
     logger.info('/login: Wrong password credential.')
     return res.unauthorized('Wrong password')
 
-@app.route('/signup', methods =['POST'])
+
+@app.route('/signup', methods=['POST'])
 def signup() -> Response:
-    '''
+    """
         @description: SignUp Route.
-    '''
+    """
 
     # creates a dictionary of the json data
     data = request.get_json()
@@ -282,80 +288,79 @@ def signup() -> Response:
 
     # checking for existing user
     user = User.query.filter_by(
-        email = email
+        email=email
     ).first()
-    
+
     if not user:
         # database ORM object
         user = User(
-            user_id = str(uuid.uuid4()),
-            name = name,
-            email = email,
-            password = generate_password_hash(password),
+            user_id=str(uuid.uuid4()),
+            name=name,
+            email=email,
+            password=generate_password_hash(password),
         )
         # insert user
         db.session.add(user)
         db.session.commit()
 
         logger.info('/signup: A new admin was added to the system. User: ' +
-            '%s | %s ' % (name, email)
-        )
+                    '%s | %s ' % (name, email)
+                    )
         return res.ok('Successfully registered.')
     else:
         # returns 202 if user already exists
         logger.info('/signup: User already exists. Mail: %s .' % email)
         return res.already_exist('User already exists. Please Log in.')
 
-@app.route('/registerCard', methods =['POST'])
+
+@app.route('/registerCard', methods=['POST'])
 @token_required
 def register_card(session_user: User) -> Response:
-    '''
+    """
         @description: Creating login tokens for PCB Cards and register them to DB.
-        
-    '''
+    """
+
     # creates dictionary of json data
     auth = request.get_json()
 
-    expiration_days = auth.get('exp') if auth.get('exp') else 730 # default is 730 days
+    expiration_days = auth.get('exp') if auth.get('exp') else 730  # default is 730 days
 
     if not auth or not auth.get('struct_id') or not auth.get('card_id'):
         # returns 401 if any struct or card id is missing
-        logger.info('/registerCard: Please specifiy struct and card id!')
+        logger.info('/registerCard: Please specify struct and card id!')
         return res.unauthorized(
-            'Please specifiy struct and card id!',
+            'Please specify struct and card id!',
         )
 
     if not auth.get('x_coordinate') or not auth.get('y_coordinate') or not auth.get('z_coordinate'):
-        logger.info('/registerCard: Please specifiy XYZ Coordinates!')
+        logger.info('/registerCard: Please specify XYZ Coordinates!')
         return res.unauthorized(
-            'Please specifiy XYZ Coordinates!',
+            'Please specify XYZ Coordinates!',
         )
 
-
     card = Card.query.filter_by(
-        struct_id = auth.get('struct_id'),
-        card_id = auth.get('card_id')
+        struct_id=auth.get('struct_id'),
+        card_id=auth.get('card_id')
     ).first()
 
     if not card:
         if check_card_limit(auth.get('struct_id'), auth.get('card_id')):
             new_card = Card(
-                struct_id = auth.get('struct_id'),
-                card_id = auth.get('card_id'),
-                x_coordinate = auth.get('x_coordinate'),
-                y_coordinate = auth.get('y_coordinate'),
-                z_coordinate = auth.get('z_coordinate'),
-                expires_in = datetime.now(UTC) + timedelta(days=expiration_days)
+                struct_id=auth.get('struct_id'),
+                card_id=auth.get('card_id'),
+                x_coordinate=auth.get('x_coordinate'),
+                y_coordinate=auth.get('y_coordinate'),
+                z_coordinate=auth.get('z_coordinate'),
+                expires_in=datetime.now(UTC) + timedelta(days=expiration_days)
             )
 
             db.session.add(new_card)
             db.session.commit()
-            
 
             token = jwt.encode({
                 'struct_id': auth.get('struct_id'),
                 'card_id': auth.get('card_id'),
-                'exp' : datetime.now(UTC) + timedelta(days=expiration_days)
+                'exp': datetime.now(UTC) + timedelta(days=expiration_days)
             }, app.config['SECRET_KEY'])
 
             return res.ok({
@@ -366,9 +371,8 @@ def register_card(session_user: User) -> Response:
                 "expires_in": expiration_days
             })
 
-
         logger.error(
-            '/registerCard: '+
+            '/registerCard: ' +
             'CardID limits exceeded! Your card_id req: %d' % (auth.get('card_id'))
         )
 
@@ -379,20 +383,21 @@ def register_card(session_user: User) -> Response:
     logger.info('/registerCard: Card already exists.')
     return res.already_exist('Card is already exists.')
 
+
 @app.route('/postponeDeadlineOfCard', methods=['POST'])
 @token_required
 def postpone_to_expiration_deadline_of_card(session_user: User) -> Response:
-    '''
+    """
         @description: Postpone to expiration deadline of JWT tokens
         and generate new one.
-    '''
-    
+    """
+
     payload = request.get_json()
 
     if not payload or not (
-        payload.get('delay') or not payload.get('struct_id') or not payload.get('card_id')
+            payload.get('delay') or not payload.get('struct_id') or not payload.get('card_id')
     ):
-        logger.info('/postponeDeadlineOfCard: Unsatisfacted information providing.')
+        logger.info('/postponeDeadlineOfCard: Unsatisfactory information providing.')
         res.internal_server_err(
             'Please give me the delay with struct and card id properly.'
         )
@@ -400,10 +405,10 @@ def postpone_to_expiration_deadline_of_card(session_user: User) -> Response:
     delay = payload.get('delay')
     struct_id = payload.get('struct_id')
     card_id = payload.get('card_id')
-    
+
     card = Card.query.filter_by(
-        struct_id = struct_id,
-        card_id = card_id
+        struct_id=struct_id,
+        card_id=card_id
     ).first()
 
     if not card:
@@ -411,13 +416,13 @@ def postpone_to_expiration_deadline_of_card(session_user: User) -> Response:
         return res.not_found('Card not found!')
 
     _old_expire_date = card.expires_in
-    _new_expire_date = _old_expire_date + timedelta(delay) 
+    _new_expire_date = _old_expire_date + timedelta(delay)
     card.expires_in = _new_expire_date
-    
+
     db.session.commit()
 
     logger.info(
-        '/postponeDeadlineOfCard: '+
+        '/postponeDeadlineOfCard: ' +
         'Token Expiration Deadline of %d@%d delayed from %s to %s.'
         % (card.card_id, card.struct_id, _old_expire_date, _new_expire_date)
     )
@@ -427,15 +432,16 @@ def postpone_to_expiration_deadline_of_card(session_user: User) -> Response:
         % (card.card_id, card.struct_id, _old_expire_date, _new_expire_date)
     )
 
+
 #--------------------------
 
 @app.route('/getAllUsers', methods=['GET'])
 @app.get('/fetchAllUsers')
 @token_required
 def get_all_users(session_user: User) -> Response:
-    '''
+    """
         @description: Route for fetching all Users (admin) stored in DB.
-    '''
+    """
     # querying the database
     # for all the entries in it
     users = User.query.all()
@@ -447,23 +453,23 @@ def get_all_users(session_user: User) -> Response:
         # to the response list
         output.append({
             'user_id': user.user_id,
-            'name' : user.name,
-            'email' : user.email,
-            'created_at' : user.created_at,
-            'updated_at' : user.updated_at
+            'name': user.name,
+            'email': user.email,
+            'created_at': user.created_at,
+            'updated_at': user.updated_at
         })
 
-    logger.info('/fetchAllUsers: succesfull.')
+    logger.info('/fetchAllUsers: successful.')
     return res.ok({'users': output})
 
 
 @app.route('/addStructure', methods=['POST'])
 @token_required
 def add_structure(session_user: User) -> Response:
-    '''
+    """
         @description: We are using this method for adding new structures
         to our system. (ATAY)
-    '''
+    """
     payload = request.get_json()
     print(session_user)
     if not payload:
@@ -472,8 +478,8 @@ def add_structure(session_user: User) -> Response:
         )
 
         return res.internal_server_err(
-                "Structure payload is not properly true!"
-            )
+            "Structure payload is not properly true!"
+        )
 
     payload_must_have_keylist = [
         'struct_address',
@@ -482,7 +488,7 @@ def add_structure(session_user: User) -> Response:
     ]
 
     lat, lng = "", ""
-    
+
     for key in payload_must_have_keylist:
 
         if key not in payload.keys():
@@ -491,7 +497,7 @@ def add_structure(session_user: User) -> Response:
                 lat, lng = payload.get('coordinates').split(';')
             else:
                 logger.error(
-                    '/addStructure: '+
+                    '/addStructure: ' +
                     'We could not add structure for insufficient or incorrect JSON keys!'
                 )
 
@@ -501,23 +507,22 @@ def add_structure(session_user: User) -> Response:
 
     if (lat, lng) == ('', ''):
         lat, lng = payload.get('lat'), payload.get('lng')
-        
-    if not check_coordinate_limits(lat, lng):
 
-        logger.error('/addStructure: Latitude and longtitude limits exceeded.')
+    if not check_coordinate_limits(lat, lng):
+        logger.error('/addStructure: Latitude and longitude limits exceeded.')
         return res.internal_server_err(
-            'Latitude and longtitude limits exceeded.'
+            'Latitude and longitude limits exceeded.'
         )
-    
+
     if "card_count" in payload.keys():
         structure = Structure(
-            added_by = session_user.user_id,
-            struct_address = payload.get('struct_address'),
-            coordinates = lat+';'+lng,
-            x_length = payload.get('x_length'),
-            y_length = payload.get('y_length'),
-            z_length = payload.get('z_length'),
-            card_count = payload.get('card_count')
+            added_by=session_user.user_id,
+            struct_address=payload.get('struct_address'),
+            coordinates=lat + ';' + lng,
+            x_length=payload.get('x_length'),
+            y_length=payload.get('y_length'),
+            z_length=payload.get('z_length'),
+            card_count=payload.get('card_count')
         )
 
         db.session.add(structure)
@@ -525,45 +530,44 @@ def add_structure(session_user: User) -> Response:
 
     else:
         structure = Structure(
-            added_by = session_user.user_id,
-            struct_address = payload.get('struct_address'),
-            coordinates = payload.get('lat')+';'+payload.get('lng'),
-            x_length = payload.get('x_length'),
-            y_length = payload.get('y_length'),
-            z_length = payload.get('z_length'),
+            added_by=session_user.user_id,
+            struct_address=payload.get('struct_address'),
+            coordinates=payload.get('lat') + ';' + payload.get('lng'),
+            x_length=payload.get('x_length'),
+            y_length=payload.get('y_length'),
+            z_length=payload.get('z_length'),
         )
 
         db.session.add(structure)
         db.session.commit()
-    
-    logger.info('/addStructure: Successfully added with ID:%d!' % (structure.struct_id))
-    return res.ok('Successfully added with ID:%d!' % (structure.struct_id))
+
+    logger.info(f'/addStructure: Successfully added with ID:{structure.struct_id:d}!')
+    return res.ok(f'Successfully added with ID:{structure.struct_id:d}!')
 
 
-@app.route('/deleteStructure', methods =['POST'])
+@app.route('/deleteStructure', methods=['POST'])
 @token_required
 def delete_structure(session_user: User) -> Response:
-    '''
+    """
         @description: This method is for deleting retired structures.
-    '''
+    """
 
     payload = request.get_json()
 
     if not payload:
         pass
 
-    if (payload.get('struct_id') != None) and (type(payload.get('stuct_id') == int)):
+    if (payload.get('struct_id') is not None) and (isinstance(payload.get('struct_id'), int)):
         struct_to_be_deleted = Structure.query.filter_by(
             struct_id=payload.get('struct_id')
         ).first()
 
-        try:            
+        try:
             db.session.delete(struct_to_be_deleted)
             db.session.commit()
         except sa.orm.exc.UnmappedInstanceError:
             logger.info('/deleteStructure: This struct is already deleted or not created.')
             return res.internal_server_err('This struct is already deleted or not created.')
-
 
         logger.info(
             "/deleteStructure: Successfully deleted Struct with ID: %s"
@@ -579,22 +583,22 @@ def delete_structure(session_user: User) -> Response:
 
 @app.route('/deleteUser', methods=['POST'])
 @token_required
-def delete_user(session: User) -> Response:
-    '''
+def delete_user(session_user: User) -> Response:
+    """
         @description: This method is deleting old admins.
-    '''
+    """
 
     payload = request.get_json()
 
     if not payload:
         pass
- 
-    if (payload.get('user_id') != None) and (type(payload.get('user_id') == str)):
+
+    if (payload.get('user_id') is not None) and (isinstance(payload.get('user_id'), str)):
         user_to_be_deleted = User.query.filter_by(
             user_id=payload.get('user_id')
         ).first()
 
-        try:            
+        try:
             db.session.delete(user_to_be_deleted)
             db.session.commit()
         except sa.orm.exc.UnmappedInstanceError:
@@ -622,11 +626,11 @@ def delete_user(session: User) -> Response:
 @app.post('/insertCardData')
 @token_required_card
 def add_card_data(session_card: Card):
-    '''
+    """
         @description: We are using this method for insert gyro and acceleration datas.
         We are use them after in AI model.
-    '''
-    
+    """
+
     payload = request.get_json()
 
     if not payload:
@@ -637,8 +641,8 @@ def add_card_data(session_card: Card):
     card_id = payload.get('card_id')
 
     card = Card.query.filter_by(
-        struct_id = struct_id,
-        card_id = card_id
+        struct_id=struct_id,
+        card_id=card_id
     ).first()
 
     if not card:
@@ -654,40 +658,41 @@ def add_card_data(session_card: Card):
     except ConvertError:
         logger.error('/insertCardData: Gyro / Acceleration data is not supplied properly. (Look at the datatypes)')
         res.iserr('Gyro / Acceleration data is not supplied properly. (Look at the datatypes)')
-    
 
     card_data = CardDataset(
-        struct_id = struct_id,
-        card_id = card_id,
-        
-        gyro_x = gyro[0],
-        gyro_y = gyro[1],
-        gyro_z = gyro[2],
+        struct_id=struct_id,
+        card_id=card_id,
 
-        accel_x = acceleration[0],
-        accel_y = acceleration[1],
-        accel_z = acceleration[2],
+        gyro_x=gyro[0],
+        gyro_y=gyro[1],
+        gyro_z=gyro[2],
 
-        upload_time = datetime.now(UTC)
+        accel_x=acceleration[0],
+        accel_y=acceleration[1],
+        accel_z=acceleration[2],
+
+        upload_time=datetime.now(UTC)
     )
 
     db.session.add(card_data)
     db.session.commit()
 
     logger.info('/insertCardData: CardData added to DB with CardDataset')
-    logger.debug(f'{struct_id}|{card_id}|{gyro}|{accel}')
+    logger.debug(f'{struct_id}|{card_id}|{gyro}|{acceleration}')
     return res.ok('CardData added to DB with CardDataset')
+
 
 #--------------------------
 
 def create_app():
-    '''
+    """
         @description: The main method of serverside.
-    '''
+    """
 
     with app.app_context():
         db.create_all()
         app.run(debug=True, host='0.0.0.0', port=8080)
+
 
 if __name__ == '__main__':
     create_app()

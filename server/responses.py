@@ -3,11 +3,12 @@ from flask import (
     Response,
     jsonify
 )
+from typing import Any
+
 
 class Responses:
-
     @staticmethod
-    def ok(msg: str) -> Response:
+    def ok(msg: str | dict[str, Any]) -> Response:
         return make_response(
             jsonify({
                 "status": 'OK!',
@@ -31,10 +32,10 @@ class Responses:
         return Response.ok(msg)
 
     @staticmethod
-    def iserr(msg: str) -> Response: 
-        '''
+    def iserr(msg: str) -> Response:
+        """
             @description: shortcut for internal server error.
-        '''
+        """
         return Responses.internal_server_err(msg)
 
     @staticmethod
@@ -46,7 +47,7 @@ class Responses:
             }),
             500
         )
-    
+
     @staticmethod
     def already_exist(msg: str) -> Response:
         return make_response(
