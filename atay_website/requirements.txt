@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+SQLAlchemy
+sqlalchemy-utils
+python-dotenv
+PyMySQL
+PyMySQL[rsa]
+PyJWT

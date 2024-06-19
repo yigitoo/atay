@@ -60,8 +60,16 @@ CREATE TABLE IF NOT EXISTS `cards` (
     `expires_in` DATETIME NOT NULL,
     PRIMARY KEY (`id`)
 );
-
-/*
 -- P.S: I use x/y/z_length for dimensions of structures.
--- And I use x/y/z_coordinates position of individual PCB cards in/on/... a structure.
-*/
+-- And I also use x/y/z_coordinates for position of individual PCB cards in/on/... a structure.
+
+
+
+CREATE TABLE IF NOT EXISTS `complaints` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `sender` INTEGER NOT NULL,
+    `category` VARCHAR(255) NOT NULL,
+    `message` TEXT NOT NULL,
+    `when_compliment_sended` DATETIME NOT NULL,
+);
+
